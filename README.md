@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Facebook Marketplace Scraper API by Piloterr – scrape Facebook Marketplace data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=facebook-scraper"><img src="images/banner.png" alt="Facebook Marketplace Scraper API by Piloterr – scrape Facebook Marketplace data as JSON" width="100%"></a>
 </p>
 
 # Facebook Marketplace Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=facebook-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Facebook Marketplace Scraper API** lets you extract public data from Facebook Marketplace as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Facebook Marketplace Item API** — Facebook Marketplace listing API: description, price, condition, photos, location and vehicle mileage from any item URL or id.
-- **Facebook Marketplace Search API** — Facebook Marketplace search API: listings by keyword, city or category URL with price, currency, location, photo and date.
+- **Facebook Marketplace Item API** — Read one public Facebook Marketplace listing by URL or id: title, description, price, condition, category, location and photos.
+- **Facebook Marketplace Search API** — Search Facebook Marketplace by keyword or URL: titles, prices, cities, photos and listing dates, with price, age and condition filters.
 
 Use it for listing monitoring, price benchmarks, stock sourcing or market analytics on second-hand and vehicle marketplaces.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Facebook Marketplace Item API](#facebook-marketplace-item-api) | `/v2/facebook/marketplace/item` | 100 | Facebook Marketplace listing API |
-| [Facebook Marketplace Search API](#facebook-marketplace-search-api) | `/v2/facebook/marketplace/search` | 100 | Facebook Marketplace search API |
+| [Facebook Marketplace Item API](#facebook-marketplace-item-api) | `/v2/facebook/marketplace/item` | 100 | Read one public Facebook Marketplace listing by URL or id |
+| [Facebook Marketplace Search API](#facebook-marketplace-search-api) | `/v2/facebook/marketplace/search` | 100 | Search Facebook Marketplace by keyword or URL |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for listing monitoring, price benchmarks, stock sourcing or market analyt
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=facebook-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Facebook Marketplace Item API
 
-Facebook Marketplace listing API: description, price, condition, photos, location and vehicle mileage from any item URL or id. No Facebook login needed.
+Read one public Facebook Marketplace listing by URL or id: title, description, price, condition, category, location and photos.
 
 `GET | POST https://api.piloterr.com/v2/facebook/marketplace/item` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,8 +55,8 @@ Facebook Marketplace listing API: description, price, condition, photos, locatio
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Marketplace item URL, including long ones with `?location_id=...&ref=...`, or the numeric id. |
-| `lang` | string | — | Language of labels such as the category and the condition: `en`, `es`, `fr`, `de`, `it`, `pt`. Titles and descriptions stay in the seller's language. Default `en`. |
+| `query` | string | ✅ | URL of a Marketplace listing, with or without tracking parameters, or its numeric id. |
+| `lang` | string | — | Language asked of Facebook for labels such as the category and the condition. The title and the description stay in the seller's language. Default en. |
 
 ### Python example
 
@@ -89,7 +89,7 @@ type FacebookMarketplaceItem = {
   title?: string;
   images?: string[];
   is_sold?: boolean;
-  vehicle?: unknown;
+  vehicle?: Record<string, unknown>;
   category?: string;
   currency?: string;
   latitude?: number;
@@ -150,8 +150,7 @@ Example response from the API reference, abridged — real values depend on the 
   "price": 1,
   "title": "Appareils électroniques, télé, scan, etc accessoires et aut",
   "images": [
-    "https://scontent-mrs2-1.xx.fbcdn.net/v/t39.84726-6/859582770_1380312950844504_5509824832008283365_n.jpg?stp=dst-jpg_p960x960_tt6&_nc_cat=…",
-    "https://scontent-mrs2-1.xx.fbcdn.net/v/t45.5328-4/864987770_1104080502336494_2572649227814184942_n.jpg?stp=dst-jpg_p960x960_tt6&_nc_cat=1…"
+    "https://scontent-cdg4-2.xx.fbcdn.net/v/t39.84726-6/859582770_1380312950844504_5509824832008283365_n.jpg?stp=dst-jpg_p960x960_tt6&_nc_cat=…"
   ],
   "is_sold": false,
   "vehicle": null,
@@ -187,35 +186,35 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `url` | string |  |
-| `price` | integer |  |
-| `title` | string |  |
-| `images` | string[] |  |
-| `is_sold` | boolean |  |
-| `vehicle` | null |  |
-| `category` | string |  |
-| `currency` | string |  |
-| `latitude` | number |  |
-| `location` | string |  |
-| `condition` | string |  |
-| `longitude` | number |  |
-| `attributes[]` | object[] |  |
+| `id` | string | Listing id. |
+| `url` | string | Listing URL without tracking parameters. |
+| `price` | integer | Asked price as a number. |
+| `title` | string | Listing title, in the seller's language. |
+| `images` | string[] | Signed photo URLs, which expire. |
+| `is_sold` | boolean | Whether the listing is marked sold. |
+| `vehicle` | object | For vehicles: make, model, mileage, mileage_unit, fuel_type, transmission, colors and seller_type. Otherwise null. |
+| `category` | string | Category name, or null. |
+| `currency` | string | Currency code of the price. |
+| `latitude` | number | Approximate latitude. |
+| `location` | string | Town and region shown on the listing. |
+| `condition` | string | Condition of the item, or null. |
+| `longitude` | number | Approximate longitude. |
+| `attributes[]` | object[] | Listing attributes, each with name, value and code. |
 | `attributes[].code` | string |  |
 | `attributes[].name` | string |  |
 | `attributes[].value` | string |  |
-| `created_at` | string |  |
-| `is_pending` | boolean |  |
-| `category_id` | string |  |
-| `description` | string |  |
-| `seller_name` | null |  |
-| `category_slug` | string |  |
-| `price_display` | string |  |
-| `delivery_types` | string[] |  |
+| `created_at` | string | Publication time in UTC, ISO 8601. |
+| `is_pending` | boolean | Whether a sale is pending. |
+| `category_id` | string | Category id, or null. |
+| `description` | string | Seller's text, or null. |
+| `seller_name` | null | Name shown for the seller, or null. |
+| `category_slug` | string | Category slug, or null. |
+| `price_display` | string | Price as written on the page. |
+| `delivery_types` | string[] | Delivery options, such as in_person. |
 
 ## Facebook Marketplace Search API
 
-Facebook Marketplace search API: listings by keyword, city or category URL with price, currency, location, photo and date. No Facebook login needed.
+Search Facebook Marketplace by keyword or URL: titles, prices, cities, photos and listing dates, with price, age and condition filters.
 
 `GET | POST https://api.piloterr.com/v2/facebook/marketplace/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -231,7 +230,7 @@ Facebook Marketplace search API: listings by keyword, city or category URL with 
 | `days_since_listed` | number | — | Only listings from the last `1`, `7`, or `30` days. |
 | `condition` | string | — | `new`, `used_like_new`, `used_good`, `used_fair`. Comma-separated for several. |
 | `radius` | number | — | Radius in km around the location, up to 500. Facebook uses 65 by default. |
-| `lang` | string | — | Language of labels such as the category and the condition: `en`, `es`, `fr`, `de`, `it`, `pt`. Titles and descriptions stay in the seller's language. Default `en`. |
+| `lang` | string | — | Language asked of Facebook, such as `en`, `es`, `fr`, `de`, `it` or `pt`. Titles stay in the seller's language. Default `en`. |
 
 ### Python example
 
@@ -373,7 +372,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Listings of the page: id, url, title, price, price_display, original_price, currency, city, state, subtitle, image, created_at, is_sold, is_pending, delivery_ty |
 | `results[].id` | string |  |
 | `results[].url` | string |  |
 | `results[].city` | string |  |
@@ -390,7 +389,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].price_display` | string |  |
 | `results[].delivery_types` | string[] |  |
 | `results[].original_price` | null |  |
-| `pagination` | object |  |
+| `pagination` | object | page is 1, per_page is the number of listings returned, total_pages is 1, total_results and next are null. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -424,7 +423,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Facebook Marketplace plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Facebook Marketplace plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=facebook-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -440,7 +439,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/facebook/marketplace/item` **100**, `/v2/facebook/marketplace/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/facebook/marketplace/item` **100**, `/v2/facebook/marketplace/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=facebook-scraper) for plans.
 
 ### What data does the Facebook Marketplace API return?
 
@@ -472,31 +471,31 @@ Use Piloterr from your own language with a typed client:
 
 ## Related scrapers
 
+- [Agriaffaires Scraper API](https://github.com/piloterr/agriaffaires-scraper)
+- [AllKeyShop Scraper API](https://github.com/piloterr/allkeyshop-scraper)
+- [Amber Scraper API](https://github.com/piloterr/amberstudent-scraper)
 - [Aqar Scraper API](https://github.com/piloterr/aqar-scraper)
-- [Automobile.tn Scraper API](https://github.com/piloterr/automobiletn-scraper)
-- [Autoplius Scraper API](https://github.com/piloterr/autoplius-scraper)
-- [AutoScout24 Scraper API](https://github.com/piloterr/autoscout24-scraper)
-- [Autotalli Scraper API](https://github.com/piloterr/autotalli-scraper)
-- [Autotrader Scraper API](https://github.com/piloterr/autotrader-scraper)
+- [Arabam Scraper API](https://github.com/piloterr/arabam-scraper)
+- [Artnet Scraper API](https://github.com/piloterr/artnet-scraper)
 - [All Piloterr scrapers on GitHub](https://github.com/piloterr)
 
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=facebook-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=facebook-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=facebook-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=facebook-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Facebook Marketplace is a trademark of its respective owner. This repository is not affiliated with or endorsed by Facebook Marketplace. Examples are released under the MIT license.</sub>
